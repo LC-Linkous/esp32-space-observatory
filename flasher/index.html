@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Firmware - ESP32 Space Observatory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3' fill='%2334D399'/%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%2334D399' stroke-opacity='.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="flasher.css">
+<script src="mode.js"></script>
+<script src="page.js" type="module"></script>
+</head>
+<body>
+<header class="bar"><h1>ESP32 Space Observatory</h1><span class="tag rx" title="The firmware has no command that transmits.">RECEIVE ONLY</span>
+  <nav><a id="home" href="../" hidden>Observatory</a><a href="./" aria-current="page">Firmware</a><a href="https://github.com/Keven-Crick/esp32-space-observatory">Source</a><button type="button" id="mode" hidden></button></nav></header>
+<main>
+<p class="notice" id="noserial" hidden></p>
+<p class="notice" id="busy" hidden><span id="busytext"></span> <button type="button" id="pause">Pause the observatory</button></p>
+
+<section><h2>Before you start</h2>
+<ul>
+  <li><b>Board:</b> a Seeed XIAO ESP32-C6, or an ESP32-S3 with at least 4 MB of flash. Do not use another ESP32-C6 board: the firmware drives two pins (GPIO3 and GPIO14) that switch the antenna on the XIAO, and this page cannot tell C6 boards apart.</li>
+  <li><b>Cable:</b> a USB cable that carries data. Some only charge. If the board has two USB sockets, use the one marked <b>USB</b>, not UART or COM.</li>
+  <li><b>Antenna:</b> a 2.4 GHz antenna, on the XIAO on its small round U.FL connector. You can also attach it later, with the board unplugged.</li>
+  <li><b>Browser:</b> Chrome, Edge, or Firefox 151 and newer, on a computer. Safari cannot do this. Close other programs that use the board, such as a serial monitor.</li>
+</ul></section>
+
+<section><h2>Flash the firmware</h2>
+<p class="cap" id="facts">Loading…</p>
+<ol>
+  <li>Get the firmware. Download the file for your board, <span id="downloads"></span>, and drop it here:
+    <label id="drop">Drop the <code>merged.bin</code> file here, or <input type="file" id="file" accept=".bin" aria-label="Firmware file"></label>
+    <label id="choose" hidden>Firmware to flash: <select id="which"></select></label></li>
+  <li>Plug in the board.</li>
+  <li>Press <b>Flash the board</b> and choose <i>USB JTAG/serial debug unit</i> in the list. <b>This erases everything on the board.</b></li>
+  <li>When it is done, unplug the board and plug it in again. Then check it below.</li>
+</ol>
+<p class="row"><button type="button" class="go" id="flash" disabled>Flash the board</button><progress id="bar" max="1" value="0" aria-label="Writing" hidden></progress></p>
+<p class="state" id="flashstate" role="status"></p>
+<details id="logbox" hidden><summary>Details</summary><pre id="log"></pre></details></section>
+
+<section><h2>Check the board</h2>
+<p>Asks the firmware who it is, whether anything tried to transmit, how warm the chip is, and whether the antenna switch answers, if the board has one. It takes a few seconds and changes nothing: the switch is put back, and the port is closed again.</p>
+<p class="row"><button type="button" class="go" id="check" disabled>Check a board</button><button type="button" id="report" hidden>Save the report</button></p>
+<p class="state" id="checkstate" role="status"></p>
+<ul class="findings" id="findings"></ul>
+<details id="repliesbox" hidden><summary>What the board answered</summary><div class="scroll"><table><thead><tr><th>Asked</th><th>Answer</th><th class="n">Time</th></tr></thead><tbody id="replies"></tbody></table></div></details>
+<p class="cap">The report holds no serial number, hardware address or place. This check does not prove that an antenna is connected; <code>scripts/antenna_check.py</code> does that, on the XIAO ESP32-C6.</p></section>
+
+<section><h2>Next</h2>
+<p>Start the observatory with the board: <a href="https://github.com/Keven-Crick/esp32-space-observatory#with-a-board">With a board</a> in the README.</p>
+<p>To go back to plain ESP-SDR, which this firmware is built on, use the <a href="https://espargos.net/espsdr/app/flash.html">installer of ESPARGOS</a>. It replaces the observatory firmware.</p></section>
+
+<section><h2>If something goes wrong</h2>
+<dl>
+  <dt>The board is not in the list</dt><dd>Try another cable (it must carry data), then another USB socket.</dd>
+  <dt>The port cannot be opened</dt><dd>Something else uses it: the observatory, a serial monitor or another browser tab. On Linux you may also need permission: <code>sudo usermod -aG dialout $USER</code>, then log out and in again.</dd>
+  <dt>It does not connect</dt><dd>Hold BOOT, tap RESET, release BOOT, then flash again. This is normally not needed.</dd>
+  <dt>It stopped half way</dt><dd>The board is empty now, not broken. Flash again.</dd>
+  <dt>The check gets no answer</dt><dd>Unplug the board, plug it in again without holding BOOT, and check once more.</dd>
+</dl></section>
+</main>
+<footer>Copyright © 2026 Keven Crick and Lauren Linkous, GPL-3.0. The firmware is built on ESP-SDR by Florian Euchner / ESPARGOS. Flashing uses esptool-js by Espressif, Apache-2.0.</footer>
+</body>
+</html>

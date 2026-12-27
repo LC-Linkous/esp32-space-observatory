@@ -1,0 +1,135 @@
+/* How the firmware page looks: all of it is in this file. After the look of observatory/static/styles.css by Keven Crick. SPDX-License-Identifier: GPL-3.0-only
+
+   To change colors, sizes or fonts: edit the values in SETTINGS, save, and refresh the page.
+   Colors come in pairs: light-dark(color in light mode, color in dark mode).
+   To move things around: the sections below SETTINGS are in the order of the page.
+   Sizes in rem follow --text-size: 1rem is the normal text, .5rem is half of it. */
+
+
+/* ---------- SETTINGS ---------- */
+:root {
+  /* Page */
+  --page: light-dark(#FFFFFF, #000000);        /* background */
+  --line: light-dark(#E3E5E8, #1A1D24);        /* lines between sections and table rows */
+  --edge: light-dark(#B9BEC5, #2A2E37);        /* edges of buttons, lists and notices, and the line under the header */
+
+  /* Text */
+  --text: light-dark(#15171A, #F2F2F0);        /* headings and important words */
+  --text-soft: light-dark(#44484E, #A8A8A5);   /* normal text */
+  --text-dim: light-dark(#5F646B, #868683);    /* small print */
+
+  /* Accent and results */
+  --accent: light-dark(#0B7A53, #34D399);      /* links, the main buttons, the progress bar */
+  --accent-text: light-dark(#FFFFFF, #000000); /* text on the main buttons */
+  --good: light-dark(#0B7A53, #34D399);        /* PASS, and "Done" */
+  --warn: light-dark(#8A5A00, #F2B33D);        /* WARN, and notices */
+  --bad: light-dark(#B3261E, #FF6F59);         /* FAIL, and errors */
+
+  /* Buttons and the drop field */
+  --button: light-dark(#FFFFFF, #000000);      /* the other buttons, and the list of firmware files */
+  --button-off: light-dark(#ECEEF0, #0F1115);  /* a button that cannot be pressed yet */
+  --drop-over: light-dark(#E6F5EE, #07130E);   /* the drop field while a file is held over it */
+  --tag-edge: light-dark(#0B7A53, #1F6B4F);    /* edge of RECEIVE ONLY */
+
+  /* Layout */
+  --width: 50rem;              /* widest the text gets */
+  --side: 1rem;                /* space at the left and right of the page */
+  --section-space: 1.4rem;     /* space above and below each section */
+  --drop-space: 1.1rem;        /* space inside the drop field: more makes it a bigger target */
+  --button-height: 2.4rem;
+  --round: .35rem;             /* rounded corners; 0 for square ones */
+
+  /* Fonts */
+  --text-size: 16px;           /* everything grows and shrinks with this */
+  --button-size: .8333rem;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "JetBrains Mono", "DejaVu Sans Mono", monospace;   /* file names, commands, tables */
+}
+
+
+/* ---------- WHOLE PAGE ---------- */
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }   /* the page hides and shows parts with this: keep it */
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }   /* shows where you are when you use the keyboard: keep it */
+html { font-size: var(--text-size); background: var(--page); color-scheme: light dark; }   /* follows the browser, until somebody presses the button in the header */
+html[data-mode=light] { color-scheme: light; }
+html[data-mode=dark] { color-scheme: dark; }
+body { color: var(--text); font: 1rem/1.55 var(--font); }
+main { max-width: var(--width); margin: 0 auto; padding: 0 var(--side) 2rem; }
+section { padding: var(--section-space) 0; border-bottom: 1px solid var(--line); }
+
+
+/* ---------- HEADER ---------- */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .6rem var(--side); border-bottom: 1px solid var(--edge); }
+.tag { font: 600 .75rem/1 var(--mono); padding: .32rem .5rem; border: 1px solid var(--tag-edge); border-radius: var(--round); color: var(--accent); }
+nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.2rem; margin-left: auto; }
+nav a { color: var(--text-soft); text-decoration: none; padding: .2rem 0; }
+nav a:hover { color: var(--text); }
+#mode { min-height: 1.9rem; padding: 0 .7rem; }   /* the light and dark button */
+nav a[aria-current] { color: var(--text); border-bottom: 2px solid var(--accent); }
+
+
+/* ---------- TEXT ---------- */
+h1 { font-size: 1.05rem; font-weight: 600; }
+h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: .5rem; }
+a { color: var(--accent); }
+b { color: var(--text); font-weight: 600; }
+li, p, dd { color: var(--text-soft); }
+ul, ol { padding-left: 1.3rem; }
+li { margin: .35rem 0; }
+dt { color: var(--text); margin-top: .7rem; }
+code, pre, table { font-family: var(--mono); font-size: .84rem; }
+code { color: var(--text); }
+.cap { color: var(--text-dim); font-size: .88rem; overflow-wrap: anywhere; }
+
+
+/* ---------- NOTICES, at the top when something is in the way ---------- */
+.notice { color: var(--warn); border: 1px solid var(--edge); border-radius: var(--round); padding: .7rem .9rem; margin-top: 1rem; }
+
+
+/* ---------- DROP FIELD AND LIST OF FIRMWARE FILES ---------- */
+#drop { display: block; margin: .6rem 0; padding: var(--drop-space); border: 1px dashed var(--text-dim); border-radius: var(--round); }
+#drop.over { border-color: var(--accent); background: var(--drop-over); }
+input[type=file] { color: var(--text-soft); font: inherit; font-size: .9rem; max-width: 100%; }
+#choose { display: block; margin: .6rem 0; color: var(--text); }
+select { max-width: 100%; font: inherit; font-size: .9rem; padding: .35rem .5rem; color: var(--text); background: var(--button); border: 1px solid var(--edge); border-radius: var(--round); }
+
+
+/* ---------- BUTTONS, PROGRESS BAR AND THE LINE THAT SAYS WHAT IS HAPPENING ---------- */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin: .9rem 0 .5rem; }
+button { font-family: inherit; font-size: var(--button-size); min-height: var(--button-height); padding: 0 1rem; color: var(--text); background: var(--button); border: 1px solid var(--edge); border-radius: var(--round); cursor: pointer; }
+button.go { color: var(--accent-text); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+button:disabled { color: var(--text-dim); background: var(--button-off); border-color: var(--edge); cursor: not-allowed; }
+progress { flex: 1; min-width: 8rem; accent-color: var(--accent); }
+.state { color: var(--text); min-height: 1.55rem; }
+.state.good { color: var(--good); }
+.state.bad { color: var(--bad); }
+
+
+/* ---------- DETAILS, folded until you open them ---------- */
+details { margin-top: .6rem; }
+summary { color: var(--text-soft); cursor: pointer; }
+pre { color: var(--text-soft); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; overflow: auto; }
+
+
+/* ---------- RESULTS OF THE CHECK: PASS, WARN, FAIL ---------- */
+.findings { list-style: none; padding: 0; }
+.findings li { display: grid; grid-template-columns: 3.2rem 1fr; gap: .6rem; }
+.findings b { font: 600 .8rem/1.9 var(--mono); }
+.findings .pass b { color: var(--good); }
+.findings .warn b { color: var(--warn); }
+.findings .fail b { color: var(--bad); }
+
+
+/* ---------- TABLE OF ANSWERS ---------- */
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin-top: .4rem; }
+th { text-align: left; color: var(--text-dim); font-weight: 500; }
+th, td { padding: .2rem .8rem .2rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td { color: var(--text-soft); overflow-wrap: anywhere; }
+td:first-child { color: var(--text); white-space: nowrap; }
+.n { text-align: right; white-space: nowrap; }
+
+
+/* ---------- FOOTER ---------- */
+footer { max-width: var(--width); margin: 0 auto; padding: 1rem var(--side); color: var(--text-dim); font-size: .84rem; }

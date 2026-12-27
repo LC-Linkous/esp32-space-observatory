@@ -1,0 +1,22 @@
+{
+ "esp32c6": {
+  "chip": "ESP32-C6",
+  "version": "v1.2.0",
+  "file": "esp32c6-space-observatory-v1.2.0-rx-only-merged.bin",
+  "url": "https://github.com/Keven-Crick/esp32-space-observatory/releases/download/v1.2.0/esp32c6-space-observatory-v1.2.0-rx-only-merged.bin",
+  "size": 324096,
+  "sha256": "663809aa4854e16242229a0616ee0dd37785a8f730f1b7e42b8d8e74c4fcc995",
+  "revision": "3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty",
+  "built": "2026-12-26T21:26:14Z"
+ },
+ "esp32s3": {
+  "chip": "ESP32-S3",
+  "version": "v1.3.0",
+  "file": "esp32s3-space-observatory-v1.3.0-rx-only-merged.bin",
+  "url": "https://github.com/Keven-Crick/esp32-space-observatory/releases/download/v1.3.0/esp32s3-space-observatory-v1.3.0-rx-only-merged.bin",
+  "size": 323920,
+  "sha256": "f9f3b2d61333894d25d094f78a93b8903f7bd5beb2e503c10463dbf7c6f271be",
+  "revision": "3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty",
+  "built": "2026-12-26T22:00:10Z"
+ }
+}

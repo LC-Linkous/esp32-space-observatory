@@ -18,6 +18,7 @@ step "C decoders: gcc -O2 -Wall, 0 errors"; make -s -C decoders CFLAGS="-O2 -std
 step "decoders on the synthetic recordings, with negative controls"; python3 tests/check_decoders.py
 step "live receiver against a synthetic board on a pseudo terminal"; python3 tests/test_live_path.py 2
 step "page, network client and collector"; python3 tests/test_network.py
+step "firmware page"; if command -v node > /dev/null; then node tests/test_flasher.mjs; else echo "SKIPPED: needs node"; fi
 step "positioning: an invented receiver in London, and the control"; python3 positioning/demo.py | tr -d '\n '; echo; python3 positioning/demo.py --shuffle | tr -d '\n '; echo
 step "2 MS/s SDIO: firmware core, driver link, reader and verifier with damaged streams"; sh sdio-sdr/tests/run_all.sh | grep -vE '^PASS|^ ' ; make -s -C sdio-sdr/pi5_sdio_driver reader
 step "add-on input, and the Flipper Zero bridge against a synthetic one"; echo '{"model":"Test sensor","freq":433.92,"temperature_C":21.5}' | DATA_DIR="$tmp/d" python3 observatory/addon_pipe.py rtlsdr && grep -q '"title": "Test sensor"' "$tmp/d/addons/rtlsdr.jsonl" && echo PASS; python3 tests/test_flipper.py

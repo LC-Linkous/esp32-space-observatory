@@ -12,13 +12,19 @@ import argparse, collections, datetime, functools, ipaddress, json, os, pathlib,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = pathlib.Path(__file__).resolve().parent; sys.path[:0] = [str(HERE), str(HERE.parent / "decoders"), str(HERE.parent / "positioning")]
 import demo_constellation, federation, frame_render, receiver, settings, sgp4_passes as P, spacecraft      # noqa: E402
-TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json"}
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".json": "application/json", ".bin": "application/octet-stream"}
 STATIC = {"/": "index.html", "/kiosk": "kiosk.html", **{"/" + n: n for n in ("app.js", "sky3d.js", "three.min.js", "styles.css", "kiosk.js", "icon.svg", "manifest.webmanifest")}}
+FLASHER = {"/flash/" + n: HERE.parent / "flasher" / (n or "index.html") for n in ("", "flasher.css", "mode.js", "page.js", "boardcheck.js", "image.js", "release.json", "esptool/flasher.js", "esptool/vendor/esptool-js/bundle.js")}      # flash and check a board in the browser
 CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 READ = ("/api/state", "/api/sky", "/api/history", "/api/stations"); LTS = "https://listentospace.com"      # all that ALLOW_WEB_ORIGIN opens, and only for reading
 DEMO_SITE = (51.51, -0.13)                                               # London, as in positioning/demo.py
 DEMO_STATIONS = (("London", 51.51, -0.13, 11), ("Tokyo", 35.68, 139.69, 14), ("Sao Paulo", -23.55, -46.63, 8), ("Cairo", 30.04, 31.24, 9), ("Sydney", -33.87, 151.21, 12), ("Berlin", 52.52, 13.4, 7), ("Mumbai", 19.08, 72.88, 10))
 when = lambda s: datetime.datetime.fromisoformat(s).timestamp()
+
+
+def merged_files():
+    """firmware for the page /flash: files that firmware/build.sh made, or that you downloaded into build/. -> {address: path}"""
+    b = HERE.parent / "build"; return {"/flash/" + f.relative_to(b.parent).as_posix(): f for g in ("*", "*/*", "esp-sdr/build-*/*") for f in sorted(b.glob(g + "-rx-only-merged.bin")) if f.is_file() and not f.is_symlink() and f.stat().st_size <= 4 << 20}
 
 
 class Store:
@@ -164,6 +170,10 @@ class Handler(BaseHTTPRequestHandler):
         if not s.mine(): return s.answer(421, dict(error="unknown host name"))
         g = s.guest(u.path)
         if u.path in STATIC: f = HERE / "static" / STATIC[u.path]; return s.answer(200, f.read_bytes(), TYPES[f.suffix])
+        if u.path == "/flash": return s.answer(301, b"/flash/", "text/plain", Location="/flash/")
+        if u.path == "/flash/files.json": return s.answer(200, dict(files=[p[len("/flash/"):] for p in merged_files()]))
+        f = FLASHER.get(u.path) or (u.path.startswith("/flash/build/") and merged_files().get(u.path))
+        if f: return s.answer(200, f.read_bytes(), TYPES[f.suffix])
         if u.path == "/api/state":
             c = A["cfg"]; o = A["orders"]; r = A["reporter"]; n = A["network"]
             return s.answer(200, dict(now=time.time(), mode="demo" if A["demo"] else "live", rx_only=True, region=c["REGION"], sat_mhz=c["SAT_FREQ_MHZ"], site=dict(lat=c["LAT"], lon=c["LON"], set=bool(c["LAT"] or c["LON"])), focus=o.now(), paused=o.paused, choices=o.BANDS, addons=[a.strip() for a in c["ADDONS"].split(",") if a.strip()], sharing=dict(on=bool(r), precision=c["SHARE_LOCATION_PRECISION"], status=r.status if r else "off"), network=n.status if n else "demo" if A["demo"] else "off", **A["store"].state()), **g)

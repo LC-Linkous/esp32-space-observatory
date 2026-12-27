@@ -130,6 +130,7 @@ GPS, ADS-B, weather satellites, FM, sub-GHz: outside the tuning range. Starlink 
 | Folder | | State |
 |---|---|---|
 | [`firmware/`](firmware/README.md) | receive-only extension of ESP-SDR: snapshots on exact cycles, on-chip panorama, antenna switch as control, transmit audit; for ESP32-C6 and ESP32-S3 | builds, or [ready to flash](https://github.com/Keven-Crick/esp32-space-observatory/releases/tag/v1.2.0); built and flashed on a real board on 26 December 2026 |
+| [`flasher/`](flasher/README.md) | the page `/flash` of the observatory: flash and check a board in the browser | tested in Chromium with a simulated board |
 | [`decoders/`](decoders/README.md) | LTE, 5G NR (with TS 38.211 5.4 phase-restart fix), BLE, satellite radio in C11 and Python; 40 ms lock on SIB1; an integer-only receiver that fits on the chip | used on real signals; the on-chip one only offline |
 | [`observatory/`](observatory/) | live receiver, page with 3D sky, [photo frame and kiosk](docs/PHOTO_FRAME.md), demo | works |
 | [`positioning/`](docs/POSITIONING.md) | finds the receiver on the globe from Doppler and area codes, without GPS | 17 to 130 km on one real archive |

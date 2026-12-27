@@ -19,7 +19,13 @@
 ## Option A: ready-made file, 2 minutes, no ESP-IDF
 For the **Seeed XIAO ESP32-C6**; for an ESP32-S3 the file and the command are [below](#flash-an-esp32-s3). Download **[`esp32c6-space-observatory-v1.2.0-rx-only-merged.bin`](https://github.com/Keven-Crick/esp32-space-observatory/releases/download/v1.2.0/esp32c6-space-observatory-v1.2.0-rx-only-merged.bin)**. It is one file with everything in it, and it goes to address **`0x0`**. Flashing replaces what was on the board.
 
-**In the browser**, with Chrome or Edge on a computer:
+**In the browser, on the page of the observatory,** with Chrome, Edge, or Firefox 151 and newer, on the computer that has the board:
+1. Start `python3 observatory/server.py --demo` and open http://127.0.0.1:8080/flash, or press **Firmware** at the top of its page.
+2. Drop the file you downloaded on the page. It checks the file, and it knows the address. A file in `build/`, also one of your own, is offered without that.
+3. Press **Flash the board** and choose `USB JTAG/serial debug unit`.
+4. When it is done, unplug the board and plug it in again. **Check a board** on the same page then asks the new firmware whether all is well.
+
+**In the browser, without this repository,** with Chrome or Edge:
 1. Close everything else that uses the board: `server.py`, serial monitors, other browser pages.
 2. Open https://espressif.github.io/esptool-js/, press **Connect** and choose the board (`USB JTAG/serial debug unit`).
 3. **Change Flash Address from `0x1000`, which the page fills in, to `0x0`.** Choose the file. Press **Program**.
